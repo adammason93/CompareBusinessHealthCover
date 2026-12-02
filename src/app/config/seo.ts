@@ -101,6 +101,15 @@ export const SEO_CONFIG = {
       noindex: true,
     },
 
+    // Paid search landing page: kept out of search results so it does not compete with the homepage.
+    'sme-quote': {
+      title: 'Small Business Health Insurance Quotes | Free Broker Callback',
+      description:
+        'Request small business health insurance quotes for teams of 2 to 250. Free introduction to an FCA-regulated broker. We are an introducer, not an insurer.',
+      keywords: '',
+      noindex: true,
+    },
+
     'terms-conditions': {
       title: 'Terms & Conditions',
       description: `Terms and conditions for using ${SITE.name}. Read our service terms, disclaimers, and legal information.`,

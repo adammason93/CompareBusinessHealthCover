@@ -10,6 +10,7 @@ import { Dialog, DialogContent } from "@/app/components/ui/dialog";
 import { CookieManager } from "@/app/components/CookieManager";
 import { CookieSettingsButton } from "@/app/components/CookieSettingsButton";
 import { ContactUs } from "@/app/pages/ContactUs";
+import { SmeQuotePage } from "@/app/pages/SmeQuotePage";
 import { GeoGuidePage } from "@/app/components/GeoGuidePage";
 import { OutreachPage, useOutreachFirm } from "@/app/components/OutreachPage";
 import { getGeoGuide } from "@/app/content/geo-guides.mjs";
@@ -456,6 +457,8 @@ export default function App() {
     }
 
     switch (currentPage) {
+      case 'sme-quote':
+        return <SmeQuotePage renderEmbeddedForm={renderEmbeddedForm} onNavigate={handleNavigate} />;
       case 'contact-us':
         return <ContactUs onGetStarted={handleGetStarted} />;
       case 'privacy-policy':

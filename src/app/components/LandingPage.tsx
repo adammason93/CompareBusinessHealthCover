@@ -1,4 +1,4 @@
-import { Shield, Check, Star, ArrowRight, ChevronDown, ChevronUp, Heart, Home as HomeIcon, FileText, X, Phone } from "lucide-react";
+import { Shield, Check, Star, ArrowRight, ChevronDown, ChevronUp, Heart, Home as HomeIcon, FileText, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { Facebook, Twitter, Instagram, Linkedin, MessageCircle, Phone, Mail, TrendingUp, Headphones, PiggyBank } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
@@ -11,12 +11,12 @@ import { LandingPageProps } from "@/app/components/LandingPageProps";
 // import { ReviewSection } from "@/app/components/ReviewSection";
 import { HomeBlogSection } from "@/app/components/HomeBlogSection";
 import { Footer } from "@/app/components/Footer";
-import { InsurerCarousel } from "@/app/components/InsurerCarousel";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { SITE, telHref } from "@/app/config/site";
 import { ResponsiveImage } from "@/app/components/ResponsiveImage";
 import { COOKIE_BANNER_EVENT } from "@/app/components/CookieManager";
 import { LOGO } from "@/app/config/brand";
+import { INSURER_EXAMPLES } from "@/app/config/broker";
 
 const STICKY_BANNER_MINIMIZED_KEY = "cbhc_sticky_quote_minimized";
 
@@ -154,7 +154,7 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
           <p className="text-gray-700 leading-relaxed">
             Broker partners compare group schemes from insurers willing to quote for your workforce. Panels change. Naming an insurer here is not a recommendation to buy them, and we do not claim to cover every provider in the market.
           </p>
-          <h4 className="font-semibold text-gray-900 text-lg">Names that often appear on SME panels</h4>
+          <h4 className="font-semibold text-gray-900 text-lg">Insurers such as</h4>
           <div className="grid grid-cols-2 gap-3 my-4">
             <div className="bg-brand-teal-muted p-3 rounded-lg text-center font-semibold text-gray-900">Bupa</div>
             <div className="bg-brand-teal-muted p-3 rounded-lg text-center font-semibold text-gray-900">AXA Health</div>
@@ -163,7 +163,7 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             <div className="bg-brand-teal-muted p-3 rounded-lg text-center font-semibold text-gray-900">WPA</div>
           </div>
           <p className="text-gray-700 leading-relaxed">
-            Availability depends on headcount, occupations, location and the broker’s panel at the time of quote.
+            These names are examples only. We do not represent these insurers and they have not endorsed this site. Availability depends on headcount, occupations, location and the broker’s panel at the time of quote.
           </p>
         </div>
       )
@@ -366,7 +366,7 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             
             <div className="flex items-center gap-2 text-gray-900">
               <Check className="w-4 h-4 sm:w-5 sm:h-5 text-brand-teal" />
-              <span className="text-xs sm:text-sm">Employee Benefits Specialists</span>
+              <span className="text-xs sm:text-sm">Group cover for employers</span>
             </div>
             
             <div className="flex items-center gap-2 text-gray-900">
@@ -425,8 +425,17 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
         </div>
       </section>
 
-      {/* Insurer Carousel */}
-      <InsurerCarousel />
+      {/* Insurer names are examples only, as text. No logos: we have no permission to use them. */}
+      <section className="section-muted py-10 sm:py-12">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3">Brokers compare group cover from UK insurers</h2>
+          <p className="text-gray-700 leading-relaxed">
+            Brokers can compare cover from insurers such as {INSURER_EXAMPLES}. These names are examples only. We do not
+            represent these insurers, they have not endorsed this site, and which insurers can quote depends on your team
+            and the broker&apos;s panel.
+          </p>
+        </div>
+      </section>
 
       {/* How Do We Work Section - Find Your Best Health Cover */}
       <section id="find-best-cover" className="section-muted py-20 pb-0">
@@ -582,9 +591,9 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
               <div className="w-16 h-16 mx-auto mb-6 flex items-center justify-center">
                 <Building2 className="w-12 h-12 text-brand-teal-light" />
               </div>
-              <h3 className="text-xl text-white mb-4 font-semibold">Reduce Absence &amp; Downtime</h3>
+              <h3 className="text-xl text-white mb-4 font-semibold">Help Manage Absence</h3>
               <p className="text-gray-300 leading-relaxed">
-                Faster access to private treatment helps employees return to work sooner, reducing the cost and disruption of long-term sickness absence.
+                Group cover gives employees access to private medical treatment options, which some employers use to help manage absence. Results vary by scheme and by business.
               </p>
             </div>
 
@@ -662,7 +671,7 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             </div>
             <div className="bg-white rounded-full px-6 py-3 flex items-center gap-2 shadow-sm">
               <Check className="w-5 h-5 text-brand-teal" />
-              <span className="text-gray-900">Established UK group PMI insurers</span>
+              <span className="text-gray-900">Brokers compare cover from UK group PMI insurers</span>
             </div>
             <div className="bg-white rounded-full px-6 py-3 flex items-center gap-2 shadow-sm">
               <Check className="w-5 h-5 text-brand-teal" />
@@ -671,10 +680,6 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             <div className="bg-white rounded-full px-6 py-3 flex items-center gap-2 shadow-sm">
               <Check className="w-5 h-5 text-brand-teal" />
               <span className="text-gray-900">Like-for-like quote comparison</span>
-            </div>
-            <div className="bg-white rounded-full px-6 py-3 flex items-center gap-2 shadow-sm">
-              <Check className="w-5 h-5 text-brand-teal" />
-              <span className="text-gray-900">Used by UK employers</span>
             </div>
             <div className="bg-white rounded-full px-6 py-3 flex items-center gap-2 shadow-sm">
               <Check className="w-5 h-5 text-brand-teal" />
