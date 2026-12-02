@@ -159,6 +159,29 @@ function sanitizeClientSubmissionId(value: unknown): string | null {
   return CLIENT_SUBMISSION_ID_PATTERN.test(id) ? id.toLowerCase() : null;
 }
 
+const AD_CLICK_ID_PATTERN = /^[A-Za-z0-9_-]{10,200}$/;
+
+/**
+ * Google Ads click IDs sent by the site (only with marketing-cookie consent),
+ * kept for offline conversion upload. Anything malformed is dropped.
+ */
+function sanitizeAdClickIds(body: Record<string, unknown>): {
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  adConsent: boolean;
+} {
+  const pick = (value: unknown) =>
+    typeof value === "string" && AD_CLICK_ID_PATTERN.test(value.trim()) ? value.trim() : undefined;
+  const adConsent = body.adConsent === true;
+  return {
+    gclid: adConsent ? pick(body.gclid) : undefined,
+    gbraid: adConsent ? pick(body.gbraid) : undefined,
+    wbraid: adConsent ? pick(body.wbraid) : undefined,
+    adConsent,
+  };
+}
+
 function createReferenceNumber(brandId: SiteBrand["id"], uniquePart: string): string {
   const prefix = brandId === "hcc" ? "HCC" : "CBHC";
   const short = uniquePart.replace(/-/g, "").slice(-8).toUpperCase();
@@ -1131,6 +1154,7 @@ Submitted at: ${new Date().toISOString()}
     const timestamp = new Date().toISOString();
     const baseRecord = {
       ...formData,
+      ...sanitizeAdClickIds(formData),
       submissionId,
       referenceNumber: quoteReference,
       timestamp,

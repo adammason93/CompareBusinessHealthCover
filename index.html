@@ -40,7 +40,11 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      // Google Ads conversion tag (submit_lead_form). Follows the consent defaults above.
+      // The conversion itself is sent from src/app/config/analytics.ts after a lead is saved.
+      gtag('config', 'AW-18567376385', { 'send_page_view': false, 'allow_ad_personalization_signals': false, 'allow_enhanced_conversions': true });
     </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18567376385"></script>
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

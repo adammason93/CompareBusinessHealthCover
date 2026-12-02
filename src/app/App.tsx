@@ -330,6 +330,13 @@ export default function App() {
       pushLeadSubmitted({
         leadType: "quote",
         referenceNumber: result?.referenceNumber ?? null,
+        userData: {
+          email: data?.email,
+          phone: data?.phone,
+          firstName: data?.firstName,
+          lastName: data?.lastName,
+          postcode: data?.postcode,
+        },
       });
       if (typeof window !== 'undefined') {
         localStorage.removeItem('businessHealthFormDraft');
