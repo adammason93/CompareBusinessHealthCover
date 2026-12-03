@@ -1,6 +1,7 @@
 import { Phone, Mail } from "lucide-react";
 import { Logo } from "@/app/components/Logo";
 import { SITE, mailto } from "@/app/config/site";
+import { BROKER } from "@/app/config/broker";
 
 interface FooterProps {
   onNavigate?: (page: string) => void;
@@ -195,6 +196,11 @@ export function Footer({ onNavigate }: FooterProps = {}) {
               insurance provider or offer financial advice. By submitting your details, you agree to
               be contacted by {SITE.name} and our FCA regulated broker partners and/or providers via
               phone and email.
+            </p>
+            <p>
+              Our broker partner is {BROKER.tradingName}, a trading style of {BROKER.legalName}, an appointed
+              representative of {BROKER.principalName}, which is authorised and regulated by the Financial Conduct
+              Authority (firm reference number {BROKER.principalFrn}).
             </p>
             <p>
               All quotes and policies are arranged and administered by our broker partners and/or

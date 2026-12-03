@@ -427,19 +427,19 @@ export function CookieManager({ onNavigate }: CookieManagerProps) {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-[9999] p-3 sm:p-4 pointer-events-none"
+      className="fixed bottom-0 left-0 right-0 z-[9999] p-2 sm:p-4 pointer-events-none"
       role="dialog"
       aria-label="Cookie consent"
     >
-      <div className="pointer-events-auto max-w-4xl mx-auto bg-brand-navy text-white rounded-lg shadow-xl border border-brand-teal/20 px-4 py-3 sm:px-5 sm:py-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <p className="text-sm text-gray-200 leading-snug flex-1">
+      <div className="pointer-events-auto max-w-4xl mx-auto bg-brand-navy text-white rounded-lg shadow-xl border border-brand-teal/20 px-3 py-2.5 sm:px-5 sm:py-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <p className="text-xs sm:text-sm text-gray-200 leading-snug flex-1">
             We use cookies to measure visits and improve our ads, if you accept.
-            Essential cookies keep the site working. Read our{' '}
+            <span className="hidden sm:inline"> Essential cookies keep the site working.</span> Read our{' '}
             <button
               type="button"
               onClick={() => onNavigate?.('cookie-policy')}
-              className="text-white underline font-medium"
+              className="text-white underline font-medium [font-size:inherit]"
             >
               cookie policy
             </button>{' '}
@@ -447,30 +447,30 @@ export function CookieManager({ onNavigate }: CookieManagerProps) {
             <button
               type="button"
               onClick={() => onNavigate?.('privacy-policy')}
-              className="text-white underline font-medium"
+              className="text-white underline font-medium [font-size:inherit]"
             >
               privacy policy
             </button>.
           </p>
-          <div className="flex flex-wrap gap-2 shrink-0">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap shrink-0">
             <button
               type="button"
               onClick={handleAcceptAll}
-              className="px-4 py-2.5 min-w-[8.5rem] bg-brand-teal hover:bg-brand-teal-hover text-white rounded-lg font-semibold text-sm"
+              className="px-2 sm:px-4 py-2 sm:py-2.5 sm:min-w-[8.5rem] bg-brand-teal hover:bg-brand-teal-hover text-white rounded-lg font-semibold text-sm"
             >
               Accept all
             </button>
             <button
               type="button"
               onClick={handleDeclineAll}
-              className="px-4 py-2.5 min-w-[8.5rem] bg-white text-brand-navy hover:bg-brand-surface rounded-lg font-semibold text-sm"
+              className="px-2 sm:px-4 py-2 sm:py-2.5 sm:min-w-[8.5rem] bg-white text-brand-navy hover:bg-brand-surface rounded-lg font-semibold text-sm"
             >
               Decline
             </button>
             <button
               type="button"
               onClick={() => setShowCustomize(true)}
-              className="px-4 py-2.5 bg-transparent text-white border border-white/50 hover:bg-white/10 rounded-lg font-semibold text-sm"
+              className="px-2 sm:px-4 py-2 sm:py-2.5 bg-transparent text-white border border-white/50 hover:bg-white/10 rounded-lg font-semibold text-sm"
             >
               Customize
             </button>

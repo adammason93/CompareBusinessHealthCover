@@ -188,6 +188,19 @@ export function jsonLd(page) {
 /** Legal/utility HTML for crawlers. Not listed in the sitemap. */
 export const NOINDEX_PAGES = [
   {
+    path: "/sme-quote",
+    title: "Small Business Health Insurance Quotes | Free Broker Callback",
+    description:
+      "Request small business health insurance quotes for teams of 2 to 250. Free introduction to an FCA-regulated broker. We are an introducer, not an insurer.",
+    keywords: "",
+    h1: "Small business health insurance quotes",
+    noindex: true,
+    sections: [
+      "<p>For teams of 2 to 250. Answer four short questions to request a free callback from a broker. No obligation.</p>",
+      "<p>Compare Business Healthcover is a free introducer service. We are not an insurer or a broker and we do not give advice. When you send an enquiry, we pass your details to My Health Pal, a trading style of MIP Group Ltd, an appointed representative of Clarity Insurance Services Limited, which is authorised and regulated by the Financial Conduct Authority (firm reference number 919083). Any quote or advice comes from them, not from us.</p>",
+    ],
+  },
+  {
     path: "/privacy-policy",
     title: "Privacy Policy",
     description:

@@ -209,9 +209,9 @@ export function AboutUs({ onGetStarted }: AboutUsProps) {
 
             <div className="bg-white rounded-lg p-6 shadow-sm text-gray-900">
               <CheckCircle className="w-8 h-8 text-brand-teal mb-3" />
-              <h3 className="text-lg font-semibold mb-2 text-gray-900">All Major Insurers</h3>
+              <h3 className="text-lg font-semibold mb-2 text-gray-900">Cover from UK insurers</h3>
               <p className="text-gray-600 text-sm">
-                Our broker partners compare quotes from Bupa, AXA, Aviva, Vitality, and many more leading providers.
+                Brokers can compare cover from insurers such as Aviva, AXA Health, Bupa and Vitality. These names are examples only, and which insurers can quote depends on your team and the broker’s panel.
               </p>
             </div>
 
