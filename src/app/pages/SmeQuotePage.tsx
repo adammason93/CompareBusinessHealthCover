@@ -1,6 +1,6 @@
 import { Phone, ClipboardList, Handshake, Scale } from "lucide-react";
 import { SITE, telHref } from "@/app/config/site";
-import { BROKER, BROKER_SHORT_STATEMENT, BROKER_STATEMENT, INSURER_EXAMPLES } from "@/app/config/broker";
+import { BROKER_SHORT_STATEMENT, BROKER_STATEMENT, FCA_REGISTER_URL, INSURER_EXAMPLES } from "@/app/config/broker";
 
 interface SmeQuotePageProps {
   renderEmbeddedForm: () => JSX.Element;
@@ -15,8 +15,8 @@ const steps = [
   },
   {
     icon: Handshake,
-    title: `We pass your enquiry to ${BROKER.tradingName}`,
-    body: `${BROKER.tradingName} is the broker we introduce you to. It acts under the FCA authorisation of ${BROKER.principalName}. They contact you about your enquiry.`,
+    title: "We pass your enquiry to a broker partner",
+    body: "We introduce you to an FCA-regulated broker partner. They contact you about your enquiry.",
   },
   {
     icon: Scale,
@@ -27,7 +27,7 @@ const steps = [
 
 /**
  * Landing page for paid search traffic: the quote form sits on the first screen
- * and the broker is named in plain words. The form is the shared QuoteForm
+ * with a short introducer statement. The form is the shared QuoteForm
  * (via renderEmbeddedForm), so submit and lead tracking behave as on every other page.
  */
 export function SmeQuotePage({ renderEmbeddedForm, onNavigate }: SmeQuotePageProps) {
@@ -102,16 +102,15 @@ export function SmeQuotePage({ renderEmbeddedForm, onNavigate }: SmeQuotePagePro
           <h2 className="text-lg font-semibold text-gray-900">Who we are and who you will hear from</h2>
           <p>{BROKER_STATEMENT}</p>
           <p>
-            You can check Clarity Insurance Services Limited on the{" "}
+            You can check FCA-regulated firms on the{" "}
             <a
-              href={BROKER.fcaRegisterUrl}
+              href={FCA_REGISTER_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-brand-navy font-medium underline"
             >
               FCA Financial Services Register
-            </a>{" "}
-            using firm reference number {BROKER.principalFrn}.
+            </a>.
           </p>
           <p>
             {SITE.name} is a trading name of MASON &amp; HALL DIGITAL LTD, registered in England and Wales, company
