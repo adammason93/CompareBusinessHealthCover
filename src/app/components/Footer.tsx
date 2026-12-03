@@ -1,7 +1,7 @@
 import { Phone, Mail } from "lucide-react";
 import { Logo } from "@/app/components/Logo";
 import { SITE, mailto } from "@/app/config/site";
-import { BROKER } from "@/app/config/broker";
+import { BROKER_STATEMENT } from "@/app/config/broker";
 
 interface FooterProps {
   onNavigate?: (page: string) => void;
@@ -198,9 +198,7 @@ export function Footer({ onNavigate }: FooterProps = {}) {
               phone and email.
             </p>
             <p>
-              Our broker partner is {BROKER.tradingName}, a trading style of {BROKER.legalName}, an appointed
-              representative of {BROKER.principalName}, which is authorised and regulated by the Financial Conduct
-              Authority (firm reference number {BROKER.principalFrn}).
+              {BROKER_STATEMENT}
             </p>
             <p>
               All quotes and policies are arranged and administered by our broker partners and/or

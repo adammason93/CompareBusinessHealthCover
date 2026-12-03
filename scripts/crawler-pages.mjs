@@ -197,7 +197,7 @@ export const NOINDEX_PAGES = [
     noindex: true,
     sections: [
       "<p>For teams of 2 to 250. Answer four short questions to request a free callback from a broker. No obligation.</p>",
-      "<p>Compare Business Healthcover is a free introducer service. We are not an insurer or a broker and we do not give advice. When you send an enquiry, we pass your details to My Health Pal, a trading style of MIP Group Ltd, an appointed representative of Clarity Insurance Services Limited, which is authorised and regulated by the Financial Conduct Authority (firm reference number 919083). Any quote or advice comes from them, not from us.</p>",
+      "<p>Compare Business Healthcover is an introducer, not an insurer or broker. We pass your enquiry to an FCA-regulated broker partner, who will contact you to discuss your options.</p>",
     ],
   },
   {
