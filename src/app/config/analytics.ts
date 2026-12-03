@@ -1,8 +1,110 @@
-/** Google Tag Manager / GA4 lead events from the website. */
+/** Google Tag Manager / GA4 / Google Ads lead events from the website. */
 
 export const LEAD_SUBMITTED_EVENT = "lead_submitted";
 
+/** Google Ads account conversion ID (customer 577-144-7899), loaded in index.html. */
+export const GOOGLE_ADS_ID = "AW-18567376385";
+
+/** Google Ads conversion action "submit_lead_form" (primary conversion for leads). */
+export const GOOGLE_ADS_LEAD_CONVERSION = `${GOOGLE_ADS_ID}/0etNCNOM3rUdEIHczpVF`;
+
 type LeadType = "quote" | "contact";
+
+/** Contact details from the submitted form, used for Google Ads enhanced conversions. */
+export type LeadUserData = {
+  email?: string | null;
+  phone?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  postcode?: string | null;
+};
+
+type GtagFn = (...args: unknown[]) => void;
+
+/**
+ * True when the visitor has allowed marketing cookies and the choice is still
+ * inside the six-month window. Mirrors the consent restore logic in index.html
+ * and CookieManager.tsx, which feed Google Consent Mode.
+ */
+export function hasMarketingConsent(): boolean {
+  try {
+    const ttl = 180 * 24 * 60 * 60 * 1000;
+    const date = localStorage.getItem("cookieConsentDate") || sessionStorage.getItem("cookieConsentDate");
+    const time = date ? Date.parse(date) : NaN;
+    if (!Number.isFinite(time) || Date.now() - time >= ttl) return false;
+    const consent = localStorage.getItem("cookieConsent") || sessionStorage.getItem("cookieConsent");
+    const prefs = JSON.parse(localStorage.getItem("cookiePreferences") || "{}");
+    return consent === "accepted" || prefs.marketing === true;
+  } catch {
+    return false;
+  }
+}
+
+/** UK numbers to E.164 (+44...), which is what Google matches on. */
+function toE164(phone: string): string | undefined {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (!digits) return undefined;
+  if (digits.startsWith("+")) return digits.length >= 8 ? digits : undefined;
+  if (digits.startsWith("00")) return `+${digits.slice(2)}`;
+  if (digits.startsWith("0")) return `+44${digits.slice(1)}`;
+  return undefined;
+}
+
+/** Split a single "Full name" field into first and last name. */
+export function splitName(full: string | null | undefined): { firstName?: string; lastName?: string } {
+  const parts = (full || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return {};
+  return { firstName: parts[0], lastName: parts.slice(1).join(" ") || undefined };
+}
+
+function buildUserData(u: LeadUserData): Record<string, unknown> | null {
+  const email = u.email?.trim().toLowerCase();
+  const phone = u.phone ? toE164(u.phone) : undefined;
+  const firstName = u.firstName?.trim().toLowerCase();
+  const lastName = u.lastName?.trim().toLowerCase();
+  const postcode = u.postcode?.replace(/\s+/g, "").toUpperCase();
+  const address: Record<string, string> = {};
+  if (firstName) address.first_name = firstName;
+  if (lastName) address.last_name = lastName;
+  if (postcode) {
+    address.postal_code = postcode;
+    address.country = "GB";
+  }
+  const out: Record<string, unknown> = {};
+  if (email) out.email = email;
+  if (phone) out.phone_number = phone;
+  if (Object.keys(address).length > 0 && (firstName || lastName)) out.address = address;
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/**
+ * Record one Google Ads conversion for a lead that the server has saved.
+ *
+ * The tag respects Google Consent Mode (defaults and updates are set in
+ * index.html and CookieManager.tsx). Hashed contact details for enhanced
+ * conversions are only attached when the visitor has accepted marketing cookies.
+ * `transaction_id` is the quote reference so Google drops accidental repeats.
+ */
+function reportGoogleAdsLeadConversion(details: {
+  leadType: LeadType;
+  referenceNumber?: string | null;
+  userData?: LeadUserData;
+}): void {
+  const gtag = (window as unknown as { gtag?: GtagFn }).gtag;
+  if (typeof gtag !== "function") return;
+
+  if (details.userData && hasMarketingConsent()) {
+    const userData = buildUserData(details.userData);
+    if (userData) gtag("set", "user_data", userData);
+  }
+
+  gtag("event", "conversion", {
+    send_to: GOOGLE_ADS_LEAD_CONVERSION,
+    value: 1.0,
+    currency: "GBP",
+    transaction_id: details.referenceNumber || undefined,
+  });
+}
 
 /**
  * Push a lead event after a successful 200 from the server.
@@ -11,14 +113,19 @@ type LeadType = "quote" | "contact";
  * ("Lead submitted") can fire the GA4 generate_lead tag. We cannot
  * edit that GTM container from this environment.
  *
+ * It also records the Google Ads conversion directly with gtag, because the
+ * live GTM container has no Google Ads conversion tag. If one is ever added to
+ * GTM for this same conversion action, remove the gtag call below to avoid
+ * double counting.
+ *
  * This does not double-count with the older GTM MutationObserver
  * text listener: that listener only matches wording removed from
- * the success UI in PR #3, and that wording must stay out of the
- * built bundle.
+ * the success UI in PR #3, and that wording must stay out of the built bundle.
  */
 export function pushLeadSubmitted(details: {
   leadType: LeadType;
   referenceNumber?: string | null;
+  userData?: LeadUserData;
 }): void {
   if (typeof window === "undefined") return;
   const dataLayer = ((window as unknown as { dataLayer?: Record<string, unknown>[] }).dataLayer =
@@ -28,4 +135,5 @@ export function pushLeadSubmitted(details: {
     lead_type: details.leadType,
     reference_number: details.referenceNumber || undefined,
   });
+  reportGoogleAdsLeadConversion(details);
 }

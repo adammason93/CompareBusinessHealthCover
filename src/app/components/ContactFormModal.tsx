@@ -4,7 +4,7 @@ import { projectId, publicAnonKey } from "/utils/supabase/info";
 import { SITE } from "@/app/config/site";
 import { leadAttributionPayload } from "@/app/config/tracking";
 import { measureLeadCreated } from "@/app/config/openaiPixel";
-import { pushLeadSubmitted } from "@/app/config/analytics";
+import { pushLeadSubmitted, splitName } from "@/app/config/analytics";
 
 interface ContactFormModalProps {
   isOpen: boolean;
@@ -54,7 +54,10 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
 
       setSubmitStatus("success");
       measureLeadCreated();
-      pushLeadSubmitted({ leadType: "contact" });
+      pushLeadSubmitted({
+        leadType: "contact",
+        userData: { email: formData.email, phone: formData.phone, ...splitName(formData.name) },
+      });
       setFormData({
         name: "",
         email: "",
