@@ -6,6 +6,13 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import { supabaseEdgeUrl } from "/utils/supabase/edge";
 import { publicAnonKey } from "/utils/supabase/info";
 import { blogSiteQuery } from "@/app/config/blog";
+import { GEO_GUIDES } from "@/app/content/geo-guides.mjs";
+
+/** Site pages that are not guides: left out of the guides list. */
+const NOT_GUIDES = new Set(["home", "about-us", "how-we-compare", "editorial-policy", "contact-us"]);
+const GUIDES = (GEO_GUIDES as { slug: string; h1: string; description: string }[]).filter(
+  (g) => !NOT_GUIDES.has(g.slug),
+);
 
 export interface BlogListItem {
   id: string;
@@ -82,17 +89,7 @@ export function BlogIndexPage({ onNavigate, onGetStarted }: BlogIndexPageProps) 
           </div>
         )}
 
-        {!loading && error && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm max-w-3xl mx-auto">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && posts.length === 0 && (
-          <p className="text-gray-600 text-center py-8">No posts yet. Check back soon.</p>
-        )}
-
-        {!loading && !error && posts.length > 0 && (
+        {!loading && posts.length > 0 && (
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 list-none p-0 m-0">
             {posts.map((p) => {
               const dateStr = p.published_at || p.updated_at;
@@ -155,6 +152,35 @@ export function BlogIndexPage({ onNavigate, onGetStarted }: BlogIndexPageProps) 
             })}
           </ul>
         )}
+
+        <section aria-labelledby="blog-guides" className={posts.length > 0 ? "mt-14" : ""}>
+          <h2 id="blog-guides" className="text-2xl font-bold text-brand-navy">
+            {posts.length > 0 ? "More guides" : "Business health insurance guides"}
+          </h2>
+          {!loading && posts.length === 0 ? (
+            <p className="mt-2 text-gray-600 max-w-3xl">
+              We have not published any articles yet. These guides explain how UK group health insurance works.
+            </p>
+          ) : null}
+          <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 list-none p-0 m-0">
+            {GUIDES.map((g) => (
+              <li key={g.slug}>
+                <a
+                  href={`/${g.slug}/`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate(g.slug);
+                  }}
+                  className="block h-full rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:border-brand-teal/40 hover:shadow-md transition-all"
+                >
+                  <span className="block text-base font-semibold text-gray-900 leading-snug">{g.h1}</span>
+                  <span className="mt-1 block text-sm text-gray-600 leading-relaxed line-clamp-2">{g.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <div className="mt-12 text-center">
           <Button

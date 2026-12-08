@@ -1,17 +1,13 @@
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
-import { Calendar as CalendarComponent } from "@/app/components/ui/calendar";
-import { format } from "date-fns";
 import {
-  Users, UserCircle, Check, Save, Clock, Edit2,
-  AlertCircle, CheckCircle2, Calendar, Phone, Mail, Loader2,
+  Edit2, Save, AlertCircle, CheckCircle2, Phone, Mail, Loader2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { SITE, telHref } from "@/app/config/site";
+import { QUOTE_FORM_STEP_NAMES, trackFormEvent } from "@/app/config/analytics";
 
 export interface FormData {
   compareType: string;
@@ -42,19 +38,6 @@ interface QuoteFormProps {
   initialCompanyName?: string;
 }
 
-const TITLE_LABELS: Record<string, string> = {
-  mr: "Mr",
-  mrs: "Mrs",
-  miss: "Miss",
-  ms: "Ms",
-  dr: "Dr",
-};
-
-function formatTitle(title?: string) {
-  if (!title) return title;
-  return TITLE_LABELS[title.toLowerCase()] ?? title;
-}
-
 function readFormDraft(): Partial<FormData> {
   if (typeof window === "undefined") return {};
   try {
@@ -68,11 +51,12 @@ function readFormDraft(): Partial<FormData> {
 }
 
 const steps = [
-  { number: 1, label: "Current", icon: CheckCircle2, time: 15 },
-  { number: 2, label: "People", icon: Users, time: 15 },
-  { number: 3, label: "Details", icon: UserCircle, time: 60 },
-  { number: 4, label: "Review", icon: Check, time: 20 },
+  { number: 1, label: "Your business" },
+  { number: 2, label: "Your details" },
+  { number: 3, label: "Review" },
 ];
+
+const isWholeNumber = (value?: string) => !!value && /^\d+$/.test(value);
 
 export function QuoteForm({
   onSubmit,
@@ -86,9 +70,9 @@ export function QuoteForm({
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [savedDraft, setSavedDraft] = useState(false);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [peopleCountMode, setPeopleCountMode] = useState<"preset" | "custom">("preset");
-  const [customPeopleCount, setCustomPeopleCount] = useState("");
+  // Analytics: report form_start once, and each step once, per visit to the form.
+  const startedRef = useRef(false);
+  const reportedStepsRef = useRef<Set<number>>(new Set());
 
   const { watch, setValue } = useForm<FormData>({
     mode: "onChange",
@@ -102,18 +86,6 @@ export function QuoteForm({
   const watchedFields = watch();
 
   useEffect(() => {
-    const count = watchedFields.peopleCount;
-    if (count && !["2", "3", "4+"].includes(count)) {
-      const asNumber = Number(count);
-      if (Number.isFinite(asNumber) && asNumber >= 2) {
-        setPeopleCountMode("custom");
-        setCustomPeopleCount(String(asNumber));
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     const timer = setTimeout(() => {
       if (typeof window !== "undefined" && currentStep > 1) {
         localStorage.setItem("businessHealthFormDraft", JSON.stringify(watchedFields));
@@ -125,24 +97,24 @@ export function QuoteForm({
   }, [watchedFields, currentStep]);
 
   const progress = ((currentStep - 1) / (steps.length - 1)) * 100;
-  const estimatedTimeRemaining = steps
-    .slice(currentStep - 1)
-    .reduce((acc, step) => acc + step.time, 0);
+  const peopleCountValue = isWholeNumber(watchedFields.peopleCount) ? watchedFields.peopleCount : "";
 
   const isStepValid = () => {
     switch (currentStep) {
       case 1:
-        return !!watchedFields.currentCover;
-      case 2:
-        return !!watchedFields.peopleCount && watchedFields.peopleCount !== "1";
-      case 3:
         return !!(
-          watchedFields.companyName?.trim() &&
+          watchedFields.currentCover &&
+          isWholeNumber(watchedFields.peopleCount) &&
+          Number(watchedFields.peopleCount) >= 2 &&
+          watchedFields.companyName?.trim()
+        );
+      case 2:
+        return !!(
           watchedFields.firstName?.trim() &&
           watchedFields.email?.trim() &&
           watchedFields.phone?.trim()
         );
-      case 4:
+      case 3:
         return !!watchedFields.consentToContact;
       default:
         return false;
@@ -155,12 +127,23 @@ export function QuoteForm({
     }
   };
 
+  const reportFormStart = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    trackFormEvent("form_start", { step: 1, stepName: QUOTE_FORM_STEP_NAMES[0], variant });
+  };
+
   const nextStep = () => {
     if (!isStepValid()) return;
     if (!completedSteps.includes(currentStep)) {
       setCompletedSteps([...completedSteps, currentStep]);
     }
-    setCurrentStep((prev) => Math.min(prev + 1, steps.length));
+    const next = Math.min(currentStep + 1, steps.length);
+    if (next > currentStep && !reportedStepsRef.current.has(next)) {
+      reportedStepsRef.current.add(next);
+      trackFormEvent(`form_step_${next}`, { step: next, stepName: QUOTE_FORM_STEP_NAMES[next - 1], variant });
+    }
+    setCurrentStep(next);
   };
 
   const prevStep = () => {
@@ -184,7 +167,10 @@ export function QuoteForm({
     void onSubmit({
       ...watchedFields,
       compareType: "sme-health",
-      title: formatTitle(watchedFields.title),
+      // No longer asked. Drop any value an older saved draft may still hold.
+      title: undefined,
+      preferredContactDate: undefined,
+      preferredContactTime: undefined,
     });
   };
 
@@ -193,74 +179,52 @@ export function QuoteForm({
     value,
     currentValue,
     onClick,
-    icon: Icon,
   }: {
     label: string;
     value: string;
     currentValue: string;
     onClick: () => void;
-    icon?: typeof CheckCircle2;
   }) => (
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left p-3 sm:p-4 rounded-xl transition-all shadow-sm ${
+      aria-pressed={currentValue === value}
+      className={`w-full text-center py-2.5 px-3 rounded-xl transition-all shadow-sm text-sm sm:text-base font-semibold ${
         currentValue === value
-          ? "bg-gradient-to-r from-brand-teal-muted to-brand-surface border-2 border-brand-teal shadow-md"
-          : "bg-white border-2 border-gray-200 hover:border-brand-teal/40 hover:shadow-md"
+          ? "bg-gradient-to-r from-brand-teal-muted to-brand-surface border-2 border-brand-teal text-brand-teal-hover shadow-md"
+          : "bg-white border-2 border-gray-200 text-gray-900 hover:border-brand-teal/40 hover:shadow-md"
       }`}
     >
-      <div className="flex items-center gap-3">
-        {Icon ? (
-          <div
-            className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-              currentValue === value ? "bg-brand-teal text-white" : "bg-gray-100 text-gray-600"
-            }`}
-          >
-            <Icon className="w-5 h-5" />
-          </div>
-        ) : null}
-        <div className={`text-sm sm:text-base font-semibold ${currentValue === value ? "text-brand-teal-hover" : "text-gray-900"}`}>
-          {label}
-        </div>
-      </div>
+      {label}
     </button>
   );
 
-  const minutes = Math.floor(estimatedTimeRemaining / 60);
-  const seconds = estimatedTimeRemaining % 60;
   const isEmbedded = variant === "embedded";
+  const fieldClass = "h-12 border-2 border-gray-200 focus:border-brand-teal rounded-xl";
 
   return (
     <div className={isEmbedded ? "bg-white py-1 px-1" : "bg-gradient-to-br from-gray-50 via-brand-surface to-brand-teal-muted py-2 sm:py-4 px-3 sm:px-6 pt-10 sm:pt-4"}>
       <div className={isEmbedded ? "w-full" : "max-w-[95%] mx-auto"}>
-        <div className={`bg-white ${isEmbedded ? "rounded-lg border border-gray-200 p-3 sm:p-4 mb-3" : "rounded-xl shadow-lg p-3 sm:p-4 mb-2 sm:mb-3"}`}>
-          <div className="flex justify-between items-center mb-2 gap-3">
+        <div className={`bg-white ${isEmbedded ? "rounded-lg border border-gray-200 px-3 py-2 mb-2" : "rounded-xl shadow-lg p-3 sm:p-4 mb-2 sm:mb-3"}`}>
+          <div className="flex justify-between items-center mb-1.5 gap-3">
             <span className="text-xs sm:text-sm font-semibold text-gray-700">
-              Step {currentStep} of {steps.length}
+              Step {currentStep} of {steps.length}: {steps[currentStep - 1].label}
             </span>
-            <div className="flex items-center gap-2 text-[10px] sm:text-xs text-gray-600">
-              <Clock className="w-3 h-3" />
-              <span>~{minutes}:{seconds.toString().padStart(2, "0")} remaining</span>
-            </div>
+            {!isEmbedded ? (
+              <a
+                href={telHref()}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-navy hover:text-brand-teal shrink-0"
+              >
+                <Phone className="w-3.5 h-3.5" aria-hidden />
+                Call {SITE.phoneDisplay}
+              </a>
+            ) : null}
           </div>
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden mb-3">
+          <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={currentStep}>
             <div
               className="h-full bg-brand-teal rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
+              style={{ width: `${Math.max(progress, 8)}%` }}
             />
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] sm:text-xs text-gray-500">
-              {completedSteps.length} of {steps.length} complete
-            </p>
-            <a
-              href={telHref()}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-navy hover:text-brand-teal shrink-0"
-            >
-              <Phone className="w-3.5 h-3.5" aria-hidden />
-              Call {SITE.phoneDisplay}
-            </a>
           </div>
         </div>
 
@@ -278,140 +242,108 @@ export function QuoteForm({
           ) : null}
         </AnimatePresence>
 
-        <form onSubmit={handleFormSubmit}>
-          <div className={isEmbedded ? "space-y-4" : "bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 space-y-4"}>
+        <form
+          onSubmit={handleFormSubmit}
+          onFocusCapture={reportFormStart}
+          onClickCapture={reportFormStart}
+        >
+          <div className={isEmbedded ? "space-y-3" : "bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 space-y-4"}>
             {currentStep === 1 && (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Do you currently have cover in place?</h2>
-                  <p className="text-sm text-gray-600">This helps the broker know if you are starting a new scheme or reviewing an existing one.</p>
+                  <h2 className={isEmbedded ? "sr-only" : "text-lg sm:text-2xl font-bold text-gray-900"}>Tell us about your business</h2>
+                  {!isEmbedded ? (
+                    <p className="text-sm text-gray-600 mt-1">Four quick questions. Group schemes typically start at two employees.</p>
+                  ) : null}
                 </div>
-                <div className="space-y-3">
-                  <OptionButton
-                    label="Yes, I have existing cover"
-                    value="yes"
-                    currentValue={watchedFields.currentCover || ""}
-                    onClick={() => setValue("currentCover", "yes")}
-                    icon={CheckCircle2}
+                <div>
+                  <Input
+                    id={`people-count-${variant}`}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    aria-label="Number of employees to cover (2 or more)"
+                    placeholder="Employees to cover (2 or more) *"
+                    value={peopleCountValue}
+                    onChange={(e) => setValue("peopleCount", e.target.value.replace(/[^\d]/g, "").slice(0, 3))}
+                    className={fieldClass}
                   />
-                  <OptionButton
-                    label="No, I'm looking for new cover"
-                    value="no"
-                    currentValue={watchedFields.currentCover || ""}
-                    onClick={() => setValue("currentCover", "no")}
-                    icon={AlertCircle}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    type="text"
+                    aria-label="Company name"
+                    placeholder="Company *"
+                    value={watchedFields.companyName || ""}
+                    onChange={(e) => setValue("companyName", e.target.value)}
+                    className={fieldClass}
+                    autoComplete="organization"
                   />
+                  <Input
+                    type="text"
+                    aria-label="Postcode"
+                    placeholder="Postcode"
+                    value={watchedFields.postcode || ""}
+                    onChange={(e) => setValue("postcode", e.target.value)}
+                    className={fieldClass}
+                    autoComplete="postal-code"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-700 mb-1">Do you have cover in place now? *</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <OptionButton
+                      label="Yes"
+                      value="yes"
+                      currentValue={watchedFields.currentCover || ""}
+                      onClick={() => setValue("currentCover", "yes")}
+                    />
+                    <OptionButton
+                      label="No, new cover"
+                      value="no"
+                      currentValue={watchedFields.currentCover || ""}
+                      onClick={() => setValue("currentCover", "no")}
+                    />
+                  </div>
                 </div>
               </div>
             )}
 
             {currentStep === 2 && (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">How many people need cover?</h2>
-                  <p className="text-sm text-gray-600">Group schemes typically start at two employees.</p>
+                  <h2 className="text-lg sm:text-2xl font-bold text-gray-900">Your details</h2>
+                  <p className="text-sm text-gray-600 mt-1">We&rsquo;ll pass these to an FCA-regulated broker partner so they can contact you with quotes.</p>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
-                  {["2", "3", "4+"].map((count) => (
-                    <button
-                      key={count}
-                      type="button"
-                      onClick={() => {
-                        setPeopleCountMode("preset");
-                        setCustomPeopleCount("");
-                        setValue("peopleCount", count);
-                      }}
-                      className={`p-4 rounded-xl shadow-sm ${
-                        peopleCountMode === "preset" && watchedFields.peopleCount === count
-                          ? "bg-brand-teal-muted border-2 border-brand-teal"
-                          : "bg-white border-2 border-gray-200 hover:border-brand-teal/40"
-                      }`}
-                    >
-                      <div className="text-2xl font-bold text-brand-teal-hover">{count}</div>
-                      <div className="text-xs text-gray-600">People</div>
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="custom-people-count">
-                    Or enter a number (2 or more)
-                  </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input
-                    id="custom-people-count"
-                    type="number"
-                    inputMode="numeric"
-                    min={2}
-                    max={99}
-                    placeholder="e.g. 12"
-                    value={peopleCountMode === "custom" ? customPeopleCount : ""}
-                    onFocus={() => setPeopleCountMode("custom")}
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/[^\d]/g, "").slice(0, 2);
-                      setPeopleCountMode("custom");
-                      setCustomPeopleCount(raw);
-                      const asNumber = Number(raw);
-                      setValue("peopleCount", asNumber >= 2 ? raw : "");
-                    }}
-                    className="h-12 text-lg border-2 rounded-xl text-center"
+                    type="text"
+                    aria-label="First name"
+                    placeholder="First name *"
+                    value={watchedFields.firstName || ""}
+                    onChange={(e) => setValue("firstName", e.target.value)}
+                    className={fieldClass}
+                    autoComplete="given-name"
+                  />
+                  <Input
+                    type="text"
+                    aria-label="Last name"
+                    placeholder="Last name"
+                    value={watchedFields.lastName || ""}
+                    onChange={(e) => setValue("lastName", e.target.value)}
+                    className={fieldClass}
+                    autoComplete="family-name"
                   />
                 </div>
-              </div>
-            )}
-
-            {currentStep === 3 && (
-              <div className="space-y-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Your details</h2>
-                  <p className="text-sm text-gray-600">We'll pass these to an FCA-regulated broker partner so they can contact you with quotes.</p>
-                </div>
-                <Input
-                  type="text"
-                  placeholder="Company name *"
-                  value={watchedFields.companyName || ""}
-                  onChange={(e) => setValue("companyName", e.target.value)}
-                  className="h-12 border-2 border-gray-200 focus:border-brand-teal rounded-xl"
-                  autoComplete="organization"
-                />
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                  <Select value={watchedFields.title} onValueChange={(value) => setValue("title", value)}>
-                    <SelectTrigger className="h-12 border-2 border-gray-200 rounded-xl">
-                      <SelectValue placeholder="Title" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Mr">Mr</SelectItem>
-                      <SelectItem value="Mrs">Mrs</SelectItem>
-                      <SelectItem value="Miss">Miss</SelectItem>
-                      <SelectItem value="Ms">Ms</SelectItem>
-                      <SelectItem value="Dr">Dr</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <div className="md:col-span-3">
-                    <Input
-                      type="text"
-                      placeholder="First name *"
-                      value={watchedFields.firstName || ""}
-                      onChange={(e) => setValue("firstName", e.target.value)}
-                      className="h-12 border-2 border-gray-200 focus:border-brand-teal rounded-xl"
-                      autoComplete="given-name"
-                    />
-                  </div>
-                </div>
-                <Input
-                  type="text"
-                  placeholder="Last name"
-                  value={watchedFields.lastName || ""}
-                  onChange={(e) => setValue("lastName", e.target.value)}
-                  className="h-12 border-2 border-gray-200 focus:border-brand-teal rounded-xl"
-                  autoComplete="family-name"
-                />
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <Input
                     type="email"
+                    aria-label="Email address"
                     placeholder="Email address *"
                     value={watchedFields.email || ""}
                     onChange={(e) => setValue("email", e.target.value)}
-                    className="h-12 pl-10 border-2 border-gray-200 focus:border-brand-teal rounded-xl"
+                    className={`${fieldClass} pl-10`}
                     autoComplete="email"
                   />
                 </div>
@@ -419,23 +351,16 @@ export function QuoteForm({
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <Input
                     type="tel"
+                    aria-label="Phone number"
                     placeholder="Phone number *"
                     value={watchedFields.phone || ""}
                     onChange={(e) => setValue("phone", e.target.value)}
-                    className="h-12 pl-10 border-2 border-gray-200 focus:border-brand-teal rounded-xl"
+                    className={`${fieldClass} pl-10`}
                     autoComplete="tel"
                   />
                 </div>
-                <Input
-                  type="text"
-                  placeholder="Postcode"
-                  value={watchedFields.postcode || ""}
-                  onChange={(e) => setValue("postcode", e.target.value)}
-                  className="h-12 border-2 border-gray-200 focus:border-brand-teal rounded-xl"
-                  autoComplete="postal-code"
-                />
                 <div>
-                  <p className="text-sm font-medium text-gray-700 mb-2">Preferred contact method (optional)</p>
+                  <p className="text-sm font-medium text-gray-700 mb-1">Best way to reach you (optional)</p>
                   <div className="grid grid-cols-3 gap-2">
                     {[
                       { value: "phone", label: "Phone" },
@@ -445,6 +370,7 @@ export function QuoteForm({
                       <button
                         key={option.value}
                         type="button"
+                        aria-pressed={watchedFields.preferredContactMethod === option.value}
                         onClick={() => setValue("preferredContactMethod", option.value)}
                         className={`px-3 py-2 rounded-xl text-sm font-medium border-2 ${
                           watchedFields.preferredContactMethod === option.value
@@ -457,54 +383,11 @@ export function QuoteForm({
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-gray-700 mb-2">Preferred date (optional)</p>
-                    <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                      <PopoverTrigger asChild>
-                        <button
-                          type="button"
-                          className="h-12 w-full border-2 border-gray-200 rounded-xl px-3 text-left text-sm flex items-center gap-2"
-                        >
-                          <Calendar className="w-4 h-4 text-gray-400" />
-                          {watchedFields.preferredContactDate
-                            ? watchedFields.preferredContactDate
-                            : "Choose a date"}
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="p-0" align="start">
-                        <CalendarComponent
-                          mode="single"
-                          selected={watchedFields.preferredContactDate ? new Date(watchedFields.preferredContactDate) : undefined}
-                          onSelect={(date) => {
-                            if (date) setValue("preferredContactDate", format(date, "yyyy-MM-dd"));
-                            setCalendarOpen(false);
-                          }}
-                        />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-700 mb-2">Preferred time (optional)</p>
-                    <Select
-                      value={watchedFields.preferredContactTime}
-                      onValueChange={(value) => setValue("preferredContactTime", value)}
-                    >
-                      <SelectTrigger className="h-12 border-2 border-gray-200 rounded-xl">
-                        <SelectValue placeholder="Select a time" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="morning">Morning</SelectItem>
-                        <SelectItem value="afternoon">Afternoon</SelectItem>
-                        <SelectItem value="evening">Evening</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
               </div>
             )}
 
-            {currentStep === 4 && (
+            {currentStep === 3 && (
+
               <div className="space-y-4">
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Review your enquiry</h2>
@@ -513,13 +396,13 @@ export function QuoteForm({
                 <div className="rounded-xl border border-gray-200 divide-y text-sm">
                   {[
                     ["Company", watchedFields.companyName],
-                    ["Name", [watchedFields.title, watchedFields.firstName, watchedFields.lastName].filter(Boolean).join(" ")],
+                    ["Name", [watchedFields.firstName, watchedFields.lastName].filter(Boolean).join(" ")],
                     ["Email", watchedFields.email],
                     ["Phone", watchedFields.phone],
                     ["Postcode", watchedFields.postcode],
                     ["People to cover", watchedFields.peopleCount],
                     ["Existing cover", watchedFields.currentCover === "yes" ? "Yes" : watchedFields.currentCover === "no" ? "No" : ""],
-                    ["Preferred contact", [watchedFields.preferredContactMethod, watchedFields.preferredContactDate, watchedFields.preferredContactTime].filter(Boolean).join(" · ")],
+                    ["Best way to reach you", watchedFields.preferredContactMethod],
                   ]
                     .filter(([, value]) => value)
                     .map(([label, value]) => (
@@ -529,14 +412,24 @@ export function QuoteForm({
                       </div>
                     ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => goToStep(3)}
-                  className="inline-flex items-center gap-2 text-sm text-brand-navy font-medium hover:underline"
-                >
-                  <Edit2 className="w-4 h-4" />
-                  Edit details
-                </button>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  <button
+                    type="button"
+                    onClick={() => goToStep(1)}
+                    className="inline-flex items-center gap-2 text-sm text-brand-navy font-medium hover:underline"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                    Edit business details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToStep(2)}
+                    className="inline-flex items-center gap-2 text-sm text-brand-navy font-medium hover:underline"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                    Edit your details
+                  </button>
+                </div>
                 <label className="flex items-start gap-3 cursor-pointer bg-white border-2 border-gray-200 rounded-xl p-4">
                   <input
                     type="checkbox"

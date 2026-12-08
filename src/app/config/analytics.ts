@@ -137,3 +137,40 @@ export function pushLeadSubmitted(details: {
   });
   reportGoogleAdsLeadConversion(details);
 }
+
+/** Where each quote form step is reported. Step 1 is covered by `form_start`. */
+export const QUOTE_FORM_STEP_NAMES = ["your_business", "your_details", "review"] as const;
+
+/**
+ * Send a GA4 event for a quote form step (form_start, form_step_2, form_step_3).
+ *
+ * It goes through gtag(), which feeds the same dataLayer and Google tag as the other
+ * events, so Google Consent Mode decides what is stored or sent: without analytics
+ * consent Google only receives consent-aware pings. No personal details are ever
+ * included, only the step and which form variant the visitor saw.
+ *
+ * This is separate from `pushLeadSubmitted`, which still records generate_lead and
+ * the Google Ads conversion after a successful submit.
+ */
+export function trackFormEvent(
+  name: "form_start" | `form_step_${number}`,
+  params: { step: number; stepName?: string; variant?: string },
+): void {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as { dataLayer?: unknown[]; gtag?: GtagFn };
+  w.dataLayer = w.dataLayer || [];
+  const gtag: GtagFn =
+    typeof w.gtag === "function"
+      ? w.gtag
+      : function () {
+          // Same shape gtag.js expects when it has not loaded yet.
+          // eslint-disable-next-line prefer-rest-params
+          (w.dataLayer as unknown[]).push(arguments);
+        };
+  gtag("event", name, {
+    form_name: "sme_quote",
+    form_step: params.step,
+    form_step_name: params.stepName,
+    form_variant: params.variant,
+  });
+}

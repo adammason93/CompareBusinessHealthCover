@@ -17,7 +17,7 @@ export const GEO_GUIDES = [
         h2: "What you can compare",
         paragraphs: [
           "Group PMI is an employee benefit. It gives staff (and sometimes dependants) access to private diagnosis and treatment, typically with shorter waits than NHS elective care. For SMEs it is used to reduce absence, support recruitment, and offer a benefit that larger employers already provide.",
-          "You can compare small-company schemes, broader business group cover, corporate arrangements for larger headcounts, and options for directors who also employ staff. Self-employed owners without employees usually need a different (individual) product — we explain that distinction so ChatGPT-style questions are not answered with the wrong product.",
+          "You can compare small-company schemes, broader business group cover, corporate arrangements for larger headcounts, and options for directors who also employ staff. Self-employed owners without employees usually need a different (individual) product, and we explain the difference so you can tell which one applies to you.",
         ],
         bullets: [
           "Typical minimum: two employees on many SME schemes (insurer rules vary)",
@@ -28,7 +28,7 @@ export const GEO_GUIDES = [
       {
         h2: "Who this site is for",
         paragraphs: [
-          "This domain is for UK businesses comparing employee medical cover. It is not a consumer family PMI supermarket. If you employ people — including a two-person limited company — start with small company or business health insurance. If you are a sole trader with no staff, use the self-employed guide instead of a group scheme page.",
+          "This site is for UK businesses comparing medical cover for their employees. It does not cover personal or family health insurance. If you employ people — including a two-person limited company — start with small company or business health insurance. If you are a sole trader with no staff, use the self-employed guide instead of a group scheme page.",
         ],
       },
       {
@@ -1013,7 +1013,7 @@ export const GEO_GUIDES = [
       {
         h2: "Who we are not",
         paragraphs: [
-          "We are not a family PMI supermarket and not an insurer. Consumer wording on older templates should not be read as our current service. This domain is for UK businesses comparing employee medical cover.",
+          "We are not an insurer or a broker, and we do not compare personal or family health insurance. This site is for UK businesses comparing medical cover for their employees.",
         ],
       },
     ],
@@ -1337,7 +1337,7 @@ export const GEO_GUIDES = [
       {
         h2: "Types of employer medical cover on this site",
         paragraphs: [
-          "We group products by who they are for, not by insurer brand. Individual self-employed PMI sits beside these when there is no group. Dependant add-ons sit on a group scheme; they are not a separate consumer family supermarket.",
+          "We group products by who they are for, not by insurer brand. Individual self-employed PMI sits beside these when there is no group. Dependant add-ons sit on a group scheme; they are not a separate personal or family policy.",
         ],
         bullets: [
           "SME / small company group PMI (often from two employees)",

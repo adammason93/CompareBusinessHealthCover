@@ -48,12 +48,6 @@ Compare Business Healthcover is a trading name of MASON & HALL DIGITAL LTD (Comp
 - [What does business health insurance cover?](https://comparebusinesshealthcover.co.uk/insurance-types/): What UK business health insurance typically covers and does not: inpatient, outpatient, cancer, mental health, hospital lists and extras. The quote wording is the authority.
 - [Contact Compare Business Healthcover](https://comparebusinesshealthcover.co.uk/contact-us/): Contact Compare Business Healthcover for UK SME health insurance comparisons. Call 01484 773038 or use the form. Introducer, not an insurer.
 
-## Blog
-- [How to Choose the Right Business Health Cover](https://comparebusinesshealthcover.co.uk/blog/how-to-choose-the-right-business-health-cover/): How to Choose the Right Business Health Cover
-- [How Business Health Cover Can Benefit Small Businesses](https://comparebusinesshealthcover.co.uk/blog/how-business-health-cover-can-benefit-small-businesses/): How Business Health Cover Can Benefit Small Businesses
-- [Why Business Health Cover Is a Smart Investment](https://comparebusinesshealthcover.co.uk/blog/why-business-health-cover-is-a-smart-investment/): Why Business Health Cover Is a Smart Investment
-- [Welcome to Compare Business Health Cover](https://comparebusinesshealthcover.co.uk/blog/welcome-to-compare-business-health-cover/): Welcome to Compare Business Health Cover
-
 ## Optional
 - [Full text for models](https://comparebusinesshealthcover.co.uk/llms-full.txt)
 - [Sitemap](https://comparebusinesshealthcover.co.uk/sitemap.xml)
