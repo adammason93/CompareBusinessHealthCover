@@ -1,5 +1,6 @@
 /// <reference types="@cloudflare/workers-types" />
 import { projectId, publicAnonKey } from '../utils/supabase/info'
+import { SERVED_ROUTE_KEYS } from '../src/app/config/routes'
 /**
  * Serves the Vite build from Workers Assets. SPA fallback for non-file routes only.
  */
@@ -109,6 +110,67 @@ async function fetchPrerenderedHtml(
   headers.set('Content-Type', 'text/html; charset=utf-8')
   headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
   return new Response(html, { status: 200, statusText: 'OK', headers })
+}
+
+
+const BLOG_POST_URL = `https://${projectId}.supabase.co/functions/v1/make-server-2031af1c/blog/posts`
+
+/**
+ * Does this blog post exist? Only an explicit "not found" counts as missing, so a slow
+ * or failing blog service never turns real posts into 404s.
+ */
+async function blogPostExists(slug: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${BLOG_POST_URL}/${encodeURIComponent(slug)}?site=cbhc`, {
+      headers: { Authorization: `Bearer ${publicAnonKey}`, apikey: publicAnonKey },
+      signal: AbortSignal.timeout(3000),
+    })
+    return res.status !== 404
+  } catch {
+    return true
+  }
+}
+
+/**
+ * The app shell (index.html) for routes the React app renders itself. Workers Assets answers
+ * /index.html with a 307 to "/", so ask for "/" directly. Conditional headers are dropped so the
+ * shell always comes back as a full 200 body.
+ */
+async function appShellResponse(
+  request: Request,
+  env: Env,
+  origin: string,
+  status: number,
+  extraHeaders: Record<string, string> = {},
+): Promise<Response> {
+  const headers = new Headers(request.headers)
+  for (const name of ['If-None-Match', 'If-Modified-Since', 'Range']) headers.delete(name)
+  const spa = await env.STATIC.fetch(new Request(new URL('/', origin), { method: 'GET', headers }))
+  const out = new Headers(spa.headers)
+  out.delete('Location')
+  out.delete('Content-Length')
+  out.set('Content-Type', 'text/html; charset=utf-8')
+  out.set('Cache-Control', status === 200 ? 'public, max-age=0, must-revalidate' : 'no-cache')
+  for (const [k, v] of Object.entries(extraHeaders)) out.set(k, v)
+  return new Response(request.method === 'HEAD' ? null : spa.body, { status: spa.ok ? status : spa.status, headers: out })
+}
+
+/**
+ * Pages the app does not have get a real 404 (the app shows its not-found page).
+ * Returns null for paths this handler leaves to the static assets.
+ */
+async function appRouteResponse(request: Request, env: Env, origin: string, pathname: string): Promise<Response | null> {
+  if (pathname === '/' || hasStaticAssetExtension(pathname)) return null
+  const key = pathname.replace(/^\/+/, '')
+  if (SERVED_ROUTE_KEYS.has(key)) {
+    const adLanding = key === 'chatgpt' || key === 'chatgpt-ads'
+    return appShellResponse(request, env, origin, 200, adLanding ? { 'X-Robots-Tag': 'noindex, nofollow' } : {})
+  }
+  const post = /^blog\/([^/]+)$/.exec(key)
+  if (post && (await blogPostExists(decodeURIComponent(post[1])))) {
+    return appShellResponse(request, env, origin, 200)
+  }
+  return appShellResponse(request, env, origin, 404, { 'X-Robots-Tag': 'noindex' })
 }
 
 const OPTOUT_FUNCTION_URL = `https://${projectId}.supabase.co/functions/v1/make-server-2031af1c/not-interested`
@@ -333,6 +395,10 @@ export default {
       const prerendered = await fetchPrerenderedHtml(request, env, original.origin, normalizedPath)
       if (prerendered) return prerendered
     }
+
+    // Real app routes get the app (200); anything else gets a real 404 instead of a redirect home.
+    const appRoute = await appRouteResponse(request, env, original.origin, normalizedPath)
+    if (appRoute) return appRoute
 
     const assetUrl = new URL(original.href)
     assetUrl.pathname = normalizedPath

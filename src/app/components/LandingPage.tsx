@@ -16,7 +16,7 @@ import { SITE, telHref } from "@/app/config/site";
 import { ResponsiveImage } from "@/app/components/ResponsiveImage";
 import { COOKIE_BANNER_EVENT } from "@/app/components/CookieManager";
 import { LOGO } from "@/app/config/brand";
-import { INSURER_EXAMPLES } from "@/app/config/broker";
+import { BROKER_STATEMENT, INSURER_EXAMPLES } from "@/app/config/broker";
 
 const STICKY_BANNER_MINIMIZED_KEY = "cbhc_sticky_quote_minimized";
 
@@ -244,9 +244,9 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             />
           </div>
           <div className="section-hero-overlay" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 z-10">
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-xs sm:text-sm mb-8 sm:mb-12 text-gray-300">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-4 sm:py-8 z-10">
+            {/* Breadcrumb (desktop only, so the form fits on the first mobile screen) */}
+            <div className="hidden sm:flex items-center gap-2 text-xs sm:text-sm mb-8 sm:mb-12 text-gray-300">
               <HomeIcon className="w-4 h-4" />
               <span>Home</span>
               <ChevronDown className="w-4 h-4 rotate-[-90deg]" />
@@ -254,57 +254,71 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             </div>
 
             {/* Hero Content */}
-            <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center pb-16 sm:pb-24">
-              {/* Left Column - Heading */}
+            <div className="grid lg:grid-cols-2 gap-4 sm:gap-12 items-start lg:items-center pb-6 sm:pb-24">
+              {/* Left Column - Heading and trust */}
               <div>
-                <p className="text-brand-teal-light text-sm sm:text-base font-semibold uppercase tracking-wide mb-3">
+                <p className="hidden sm:block text-brand-teal-light text-sm sm:text-base font-semibold uppercase tracking-wide mb-3">
                   For UK Small, Medium and Large Corporate Businesses
                 </p>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl leading-tight font-extrabold text-white">
+                <h1 className="text-[1.65rem] sm:text-3xl md:text-4xl lg:text-5xl leading-tight font-extrabold text-white">
                   Compare business health insurance for UK SMEs
                 </h1>
-                <p className="mt-4 text-white/90 text-base sm:text-lg font-medium">
-                  Group private medical insurance for employers, typically from two employees. Free introduction to FCA-regulated brokers — we are not an insurer.
+                <p className="hidden sm:block mt-2 sm:mt-4 text-white/90 text-sm sm:text-lg font-medium">
+                  Group private medical insurance for employers, typically from two employees.
                 </p>
+                <ul
+                  aria-label="About this service"
+                  className="mt-2 sm:mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] sm:text-base font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0_/_0.45)]"
+                >
+                  <li className="flex items-center gap-1">
+                    <Check className="w-4 h-4 flex-shrink-0" aria-hidden />
+                    Free to use
+                  </li>
+                  <li className="flex items-center gap-1">
+                    <Check className="w-4 h-4 flex-shrink-0" aria-hidden />
+                    Run by Adam Mason
+                  </li>
+                  <li>
+                    <a href={telHref()} className="flex items-center gap-1 underline underline-offset-2">
+                      <Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden />
+                      {SITE.phoneDisplay}
+                    </a>
+                  </li>
+                </ul>
+                <p className="mt-1.5 sm:mt-4 text-white text-[11px] sm:text-sm leading-snug max-w-xl [text-shadow:0_1px_2px_rgb(0_0_0_/_0.45)]">
+                  {BROKER_STATEMENT}
+                </p>
+                <ul className="hidden lg:block mt-8 space-y-3 [text-shadow:0_1px_2px_rgb(0_0_0_/_0.45),0_2px_12px_rgb(30_94_74_/_0.35)]">
+                  <li className="flex items-center gap-3">
+                    <Check className="w-6 h-6 text-white flex-shrink-0 drop-shadow" aria-hidden />
+                    <span className="text-white text-lg font-medium">SME health insurance from just 2 employees</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <Check className="w-6 h-6 text-white flex-shrink-0 drop-shadow" aria-hidden />
+                    <span className="text-white text-lg font-medium">Attract and retain staff with valued employee benefits</span>
+                  </li>
+                </ul>
               </div>
-              
-              {/* Right Column - Benefits & Buttons */}
-              <div className="[text-shadow:0_1px_2px_rgb(0_0_0_/_0.45),0_2px_12px_rgb(30_94_74_/_0.35)]">
-                <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
-                  <div className="flex items-center gap-3">
-                    <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white flex-shrink-0 drop-shadow" />
-                    <span className="text-white text-base sm:text-lg font-medium">SME health insurance from just 2 employees</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white flex-shrink-0 drop-shadow" />
-                    <span className="text-white text-base sm:text-lg font-medium">Cover from just 2 employees — built for growing SMEs</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white flex-shrink-0 drop-shadow" />
-                    <span className="text-white text-base sm:text-lg font-medium">Attract and retain staff with valued employee benefits</span>
-                  </div>
+
+              {/* Right Column - the quote form (first step on the first screen) */}
+              {renderEmbeddedForm ? (
+                <div id="quote-form" className="scroll-mt-24 rounded-xl bg-white p-2 sm:p-4 shadow-xl text-gray-900 [text-shadow:none]">
+                  {renderEmbeddedForm()}
                 </div>
-                
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
-                  <button 
-                    onClick={onGetStarted} 
-                    className="button-hover-animate bg-brand-teal hover:bg-brand-teal-hover text-white rounded-full px-6 sm:px-10 py-4 sm:py-6 text-base sm:text-lg font-medium shadow-lg cursor-pointer w-full sm:w-auto text-center [text-shadow:none]"
+              ) : (
+                <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 [text-shadow:none]">
+                  <button
+                    onClick={onGetStarted}
+                    className="button-hover-animate bg-brand-teal hover:bg-brand-teal-hover text-white rounded-full px-6 sm:px-10 py-4 sm:py-6 text-base sm:text-lg font-medium shadow-lg cursor-pointer w-full sm:w-auto text-center"
                   >
                     Get an SME quote <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5 inline-block" />
                   </button>
-                  <a
-                    href={telHref()}
-                    className="button-hover-animate border-2 border-white text-white hover:bg-white/15 rounded-full px-6 sm:px-10 py-4 sm:py-6 text-base sm:text-lg font-medium shadow-lg w-full sm:w-auto text-center bg-black/20 backdrop-blur-[2px] [text-shadow:none] inline-flex items-center justify-center gap-2"
-                  >
-                    <Phone className="w-4 h-4" aria-hidden />
-                    {SITE.phoneDisplay}
-                  </a>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
-        
+
         {/* Benefits Strip - solid bar below photo (not under the image) */}
         <div className="section-strip relative z-10 border-t border-brand-navy-dark/40 text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
@@ -326,24 +340,6 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
         </div>
         <div ref={bannerSentinelRef} className="h-px w-full" aria-hidden="true" />
       </section>
-
-      {renderEmbeddedForm ? (
-        <section id="quote-form" className="bg-brand-surface py-8 sm:py-12 scroll-mt-24">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 text-center">Start a free SME quote</h2>
-            <p className="text-gray-600 text-center mb-6 text-sm sm:text-base">
-              A few short questions. We introduce you to an FCA-regulated broker partner — we are not an insurer. Prefer to talk? Call{" "}
-              <a href={telHref()} className="font-semibold text-brand-navy underline">
-                {SITE.phoneDisplay}
-              </a>
-              .
-            </p>
-            <div className="bg-white rounded-2xl shadow-lg p-3 sm:p-6">
-              {renderEmbeddedForm()}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       {/* Trust Section */}
       <section className="bg-white py-4 sm:py-6 border-b">
@@ -801,7 +797,7 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
       {/* Sticky Bottom Banner — can be minimised so it does not block the page */}
       {showStickyBanner && !cookieBannerVisible && (
         stickyBannerMinimized ? (
-          <div className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 z-40 flex items-center gap-2">
+          <div className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 z-40 hidden sm:flex items-center gap-2">
             <button
               type="button"
               onClick={onGetStarted}
@@ -820,7 +816,7 @@ export function LandingPage({ onGetStarted, onNavigate, renderEmbeddedForm, onOp
             </button>
           </div>
         ) : (
-          <div className="fixed bottom-4 sm:bottom-6 left-0 right-0 z-40 transition-transform duration-300 flex justify-center px-2 sm:px-4">
+          <div className="fixed bottom-4 sm:bottom-6 left-0 right-0 z-40 transition-transform duration-300 hidden sm:flex justify-center px-2 sm:px-4">
             <div className="relative py-3 px-4 sm:py-5 sm:px-6 rounded-2xl shadow-2xl w-full max-w-[95%] sm:max-w-[85%] bg-brand-navy">
               <button
                 type="button"

@@ -229,6 +229,44 @@ async function main() {
   const blogBlocks = [];
   const sitemapExtras = [];
 
+  // Blog index: always built so /blog/ is crawlable and in the sitemap. It lists any published
+  // posts, then the site's own guides (real pages), so it is never an empty shell.
+  {
+    const notGuides = new Set(["/", "/about-us", "/how-we-compare", "/editorial-policy", "/contact-us"]);
+    const guideItems = PAGES.filter((p) => !notGuides.has(p.path))
+      .map((p) => `<li><a href="${pageUrl(p.path)}">${p.h1}</a>: ${p.description}</li>`)
+      .join("\n");
+    const postItems = posts
+      .filter((post) => post.slug)
+      .map(
+        (post) =>
+          `<li><a href="${pageUrl(`/blog/${post.slug}`)}">${escapeAttr(post.title || post.slug)}</a></li>`,
+      )
+      .join("\n");
+    const blogIndex = {
+      path: "/blog",
+      title: "Business Health Insurance Blog",
+      description:
+        "Guides and updates on business health insurance for UK SMEs: employee cover, costs, tax benefits and choosing the right plan for your team.",
+      keywords: "business health insurance blog, SME medical cover guides UK, employee health benefits articles",
+      h1: "Business health insurance guides",
+      sections: [
+        postItems ? `<h2>Articles</h2>\n<ul>${postItems}</ul>` : "",
+        `<h2>Guides</h2>\n<ul>${guideItems}</ul>`,
+      ],
+    };
+    const html = applyPage(template, blogIndex);
+    const dest = outPathFor(blogIndex.path);
+    await mkdir(dirname(dest), { recursive: true });
+    await writeFile(dest, html);
+    sitemapExtras.push({
+      loc: pageUrl(blogIndex.path),
+      lastmod: new Date().toISOString().slice(0, 10),
+      changefreq: "weekly",
+      priority: "0.7",
+    });
+  }
+
   for (const post of posts) {
     const slug = post.slug;
     if (!slug) continue;

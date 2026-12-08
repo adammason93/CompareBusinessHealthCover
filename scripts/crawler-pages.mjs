@@ -196,7 +196,7 @@ export const NOINDEX_PAGES = [
     h1: "Small business health insurance quotes",
     noindex: true,
     sections: [
-      "<p>For teams of 2 to 250. Answer four short questions to request a free callback from a broker. No obligation.</p>",
+      "<p>For teams of 2 to 250. Answer a few short questions to request a free callback from a broker. No obligation.</p>",
       "<p>Compare Business Healthcover is an introducer, not an insurer or broker. We pass your enquiry to an FCA-regulated broker partner, who will contact you to discuss your options.</p>",
     ],
   },

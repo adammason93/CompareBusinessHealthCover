@@ -10,8 +10,8 @@ interface SmeQuotePageProps {
 const steps = [
   {
     icon: ClipboardList,
-    title: "Answer four short questions",
-    body: "Tell us about your team and the cover you are looking for, and how you would like to be contacted.",
+    title: "Answer a few short questions",
+    body: "Tell us about your business and how you would like to be contacted.",
   },
   {
     icon: Handshake,
@@ -39,7 +39,7 @@ export function SmeQuotePage({ renderEmbeddedForm, onNavigate }: SmeQuotePagePro
             Small business health insurance quotes
           </h1>
           <p className="mt-1.5 sm:mt-3 text-sm sm:text-lg text-white/90">
-            For teams of 2 to 250. Answer four short questions to request a free callback from a broker. No obligation.
+            For teams of 2 to 250. Answer a few short questions to request a free callback from a broker. No obligation.
           </p>
           <a
             href={telHref()}

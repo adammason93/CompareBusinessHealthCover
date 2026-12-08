@@ -9,6 +9,7 @@ import { MySubmissions } from "@/app/components/MySubmissions";
 import { Dialog, DialogContent } from "@/app/components/ui/dialog";
 import { CookieManager } from "@/app/components/CookieManager";
 import { CookieSettingsButton } from "@/app/components/CookieSettingsButton";
+import { MobileStickyBar } from "@/app/components/MobileStickyBar";
 import { ContactUs } from "@/app/pages/ContactUs";
 import { SmeQuotePage } from "@/app/pages/SmeQuotePage";
 import { GeoGuidePage } from "@/app/components/GeoGuidePage";
@@ -23,6 +24,8 @@ import { AdminLeads } from "@/app/pages/AdminLeads";
 import { BlogIndexPage } from "@/app/pages/BlogIndexPage";
 import { BlogPostPage } from "@/app/pages/BlogPostPage";
 import { BlogAdminPage } from "@/app/pages/BlogAdminPage";
+import { NotFoundPage } from "@/app/pages/NotFoundPage";
+import { isAppRouteKey } from "@/app/config/routes";
 import { StaticFileServer } from "@/app/components/StaticFileServer";
 import { SEOHead } from "@/app/components/SEOHead";
 import { getSEOConfig } from "@/app/config/seo";
@@ -423,7 +426,15 @@ export default function App() {
     );
   };
 
-  const baseSeo = getSEOConfig(currentPage);
+  const isNotFound = !isAppRouteKey(currentPage);
+  const baseSeo = isNotFound
+    ? {
+        title: "Page not found",
+        description: "We could not find that page. Try our business health insurance guides or get a free quote.",
+        keywords: "",
+        noindex: true,
+      }
+    : getSEOConfig(currentPage);
   const seoConfig =
     blogSeoOverride && currentPage.startsWith("blog/") && currentPage !== "blog"
       ? { ...baseSeo, title: blogSeoOverride.title, description: blogSeoOverride.description }
@@ -498,17 +509,14 @@ export default function App() {
             );
           }
         }
-        console.warn('⚠️ Unknown page:', currentPage, '- Redirecting to home');
-        if (currentPage !== 'home') {
-          setTimeout(() => setCurrentPage('home'), 0);
-        }
-        return null;
+        // Unknown address: show the not-found page. The Worker sends a real 404 status for these.
+        return <NotFoundPage onNavigate={handleNavigate} />;
       }
     }
   };
 
   return (
-    <div>
+    <div className="pb-14 sm:pb-0">
       {/* SEO Meta Tags */}
       <SEOHead
         title={seoConfig.title}
@@ -607,6 +615,11 @@ export default function App() {
         user={user}
         authToken={authToken}
       />
+
+      {/* Sticky Call / Get a quote bar on phones. Placed before CookieManager so it hears the banner event. */}
+      {currentPage !== 'admin-leads' && currentPage !== 'blog-admin' && !currentPage.startsWith('static/') && (
+        <MobileStickyBar onGetStarted={handleGetStarted} />
+      )}
 
       {/* Cookie Consent */}
       <CookieManager onNavigate={handleNavigate} />
